@@ -1,0 +1,10 @@
+{
+  "name": "tax-return-in-germany",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local-first intake helper for German annual income tax returns.",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test"
+  }
+}

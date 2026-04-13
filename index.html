@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Germany Tax Return Helper</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:opsz@9..40&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Research-backed intake for German tax returns</p>
+          <h1>Collect the right tax documents before ELSTER asks for them.</h1>
+          <p class="hero-text">
+            This helper turns your situation into a personal intake, flags the
+            likely ELSTER forms, asks for the matching documents, and stores
+            your uploaded files locally on your device.
+          </p>
+          <div class="hero-meta">
+            <span>Focused on annual German income tax returns</span>
+            <span>Built around current ELSTER form categories</span>
+            <span>Local-first browser app</span>
+          </div>
+        </div>
+        <aside class="hero-panel">
+          <div class="stat">
+            <span class="stat-label">Target tax year</span>
+            <select id="tax-year" aria-label="Select tax year"></select>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Typical self-filing deadline</span>
+            <strong>31 July of the following year</strong>
+            <small>Example: 2025 return due 31 July 2026</small>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Storage model</span>
+            <small>
+              Answers live in local browser storage and uploaded files are kept
+              in IndexedDB on the same device.
+            </small>
+          </div>
+        </aside>
+      </header>
+
+      <main class="workspace">
+        <section class="panel wizard-panel">
+          <div class="wizard-head">
+            <div>
+              <p class="section-kicker">Guided Mode</p>
+              <h2>One step at a time</h2>
+            </div>
+            <div id="wizard-step-label" class="subdued-copy"></div>
+          </div>
+
+          <div class="wizard-steps">
+            <button class="wizard-step-button" data-step-target="0" type="button">
+              <span class="wizard-step-number">1</span>
+              <span class="wizard-step-copy">
+                <strong>Dashboard</strong>
+                <small>Estimate and setup</small>
+              </span>
+            </button>
+            <button class="wizard-step-button" data-step-target="1" type="button">
+              <span class="wizard-step-number">2</span>
+              <span class="wizard-step-copy">
+                <strong>Household</strong>
+                <small>Profile and tax facts</small>
+              </span>
+            </button>
+            <button class="wizard-step-button" data-step-target="2" type="button">
+              <span class="wizard-step-number">3</span>
+              <span class="wizard-step-copy">
+                <strong>Return Map</strong>
+                <small>Forms and next actions</small>
+              </span>
+            </button>
+            <button class="wizard-step-button" data-step-target="3" type="button">
+              <span class="wizard-step-number">4</span>
+              <span class="wizard-step-copy">
+                <strong>Documents</strong>
+                <small>Uploads and entries</small>
+              </span>
+            </button>
+            <button class="wizard-step-button" data-step-target="4" type="button">
+              <span class="wizard-step-number">5</span>
+              <span class="wizard-step-copy">
+                <strong>Review</strong>
+                <small>Guidance and final checks</small>
+              </span>
+            </button>
+          </div>
+
+          <div class="wizard-nav">
+            <button id="prev-step-btn" class="ghost-button" type="button">
+              Previous
+            </button>
+            <div id="wizard-progress-copy" class="source-note"></div>
+            <button id="next-step-btn" class="solid-button" type="button">
+              Next
+            </button>
+          </div>
+        </section>
+
+        <section class="panel dashboard-panel" data-wizard-step="0">
+          <div class="panel-header">
+            <div>
+              <p class="section-kicker">Dashboard</p>
+              <h2>Refund potential and filing readiness</h2>
+            </div>
+            <div class="subdued-copy">
+              Focus on the estimate, the gaps, and the next ELSTER step. Advanced tools stay available below when you need them.
+            </div>
+          </div>
+
+          <div class="dashboard-grid">
+            <section class="result-block">
+              <div class="result-head">
+                <h3>Rough family refund estimate</h3>
+                <span class="pill muted">Heuristic only</span>
+              </div>
+              <div class="estimate-grid">
+                <label class="field">
+                  <span>Combined annual gross salary (EUR)</span>
+                  <input name="annualGrossSalary" type="number" min="0" step="100" placeholder="65000" />
+                </label>
+                <label class="field">
+                  <span>Combined income tax withheld (EUR)</span>
+                  <input name="incomeTaxWithheld" type="number" min="0" step="50" placeholder="12000" />
+                </label>
+                <label class="field">
+                  <span>Extra work expenses beyond standard allowance (EUR)</span>
+                  <input name="extraWorkExpenses" type="number" min="0" step="50" placeholder="1500" />
+                </label>
+                <label class="field">
+                  <span>Other deductible expenses (EUR)</span>
+                  <input name="otherDeductions" type="number" min="0" step="50" placeholder="1000" />
+                </label>
+                <label class="field">
+                  <span>Childcare expenses paid (EUR)</span>
+                  <input name="childcareAmount" type="number" min="0" step="50" placeholder="2400" />
+                </label>
+                <label class="field">
+                  <span>Household services / craftsman payments (EUR)</span>
+                  <input name="householdAmount" type="number" min="0" step="50" placeholder="800" />
+                </label>
+              </div>
+              <div class="estimate-summary">
+                <div class="estimate-card accent">
+                  <span class="overview-label">Estimated refund potential</span>
+                  <strong id="estimated-refund">EUR 0</strong>
+                  <p id="estimated-refund-note">
+                    Enter family salary and deduction amounts to see a rough estimate.
+                  </p>
+                </div>
+                <div class="estimate-card">
+                  <span class="overview-label">How this is used</span>
+                  <p>
+                    This estimate is only a planning aid. It approximates the family
+                    tax benefit of extra deductions and credits against withheld wage tax.
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            <section class="result-block">
+              <div class="result-head">
+                <h3>Can the app fetch my Finanzamt data?</h3>
+                <span class="pill muted">Official route</span>
+              </div>
+              <div id="official-data-summary" class="profile-summary"></div>
+            </section>
+          </div>
+
+          <div class="results-grid top-gap">
+            <section class="result-block">
+              <div class="result-head">
+                <h3>Smart checks</h3>
+                <span class="pill muted">What still needs attention</span>
+              </div>
+              <div id="smart-check-list" class="action-list"></div>
+            </section>
+
+            <section class="result-block">
+              <div class="result-head">
+                <h3>ELSTER setup wizard</h3>
+                <span class="pill muted">Official path</span>
+              </div>
+              <div id="elster-wizard" class="profile-summary"></div>
+            </section>
+          </div>
+
+          <details class="drawer-panel top-gap">
+            <summary>Advanced tools and imports</summary>
+            <div class="drawer-content">
+              <div class="button-row">
+                <button id="backup-btn" class="ghost-button" type="button">
+                  Export backup
+                </button>
+                <button id="advisor-export-btn" class="ghost-button" type="button">
+                  Advisor export
+                </button>
+                <button id="snapshot-btn" class="solid-button" type="button">
+                  Save year snapshot
+                </button>
+                <label class="ghost-button import-button" for="import-file">
+                  Import backup
+                </label>
+                <input id="import-file" type="file" accept="application/json" hidden />
+              </div>
+            </div>
+          </details>
+
+          <details class="drawer-panel top-gap">
+            <summary>Optional imports and follow-up tools</summary>
+            <div class="drawer-content">
+              <div class="results-grid">
+                <section class="result-block">
+                  <div class="result-head">
+                    <h3>Google Drive import</h3>
+                    <span class="pill muted">Optional</span>
+                  </div>
+                  <div class="estimate-grid compact-grid">
+                    <label class="field">
+                      <span>Google API key</span>
+                      <input name="googleDriveApiKey" type="text" placeholder="AIza..." />
+                    </label>
+                    <label class="field">
+                      <span>Google OAuth client ID</span>
+                      <input
+                        name="googleDriveClientId"
+                        type="text"
+                        placeholder="1234567890-abc.apps.googleusercontent.com"
+                      />
+                    </label>
+                    <label class="field">
+                      <span>Google Cloud project number / app ID</span>
+                      <input name="googleDriveAppId" type="text" placeholder="1234567890" />
+                    </label>
+                  </div>
+                  <div class="button-row top-gap">
+                    <button id="google-drive-connect-btn" class="solid-button" type="button">
+                      Connect Google Drive
+                    </button>
+                  </div>
+                  <div id="google-drive-status" class="profile-summary"></div>
+                </section>
+
+                <section class="result-block">
+                  <div class="result-head">
+                    <h3>Tax notice comparison</h3>
+                    <span class="pill muted">After filing</span>
+                  </div>
+                  <div class="estimate-grid compact-grid">
+                    <label class="field">
+                      <span>Actual refund from Steuerbescheid (EUR)</span>
+                      <input name="actualRefund" type="number" min="0" step="10" placeholder="1200" />
+                    </label>
+                    <label class="field">
+                      <span>Actual amount due from Steuerbescheid (EUR)</span>
+                      <input name="actualAmountDue" type="number" min="0" step="10" placeholder="0" />
+                    </label>
+                  </div>
+                  <div id="bescheid-summary" class="profile-summary"></div>
+                </section>
+
+                <section class="result-block">
+                  <div class="result-head">
+                    <h3>Previous-year carry-forward</h3>
+                    <span class="pill muted">Year to year</span>
+                  </div>
+                  <div id="carry-forward-summary" class="profile-summary"></div>
+                </section>
+              </div>
+            </div>
+          </details>
+        </section>
+
+        <section class="panel intake-panel" data-wizard-step="1">
+          <div class="panel-header">
+            <div>
+              <p class="section-kicker">Step 1</p>
+              <h2>Describe your tax situation</h2>
+            </div>
+            <div class="button-row">
+              <div class="subdued-copy">Keep this short. Only switch on topics that actually apply to your family this year.</div>
+              <button id="reset-btn" class="ghost-button" type="button">
+                Reset answers
+              </button>
+            </div>
+          </div>
+
+          <form id="intake-form" class="intake-grid">
+            <section class="question-group">
+              <h3>Profile</h3>
+              <label class="field">
+                <span>First name</span>
+                <input name="firstName" type="text" placeholder="Alex" />
+              </label>
+              <label class="field">
+                <span>Last name</span>
+                <input name="lastName" type="text" placeholder="Muster" />
+              </label>
+              <label class="field">
+                <span>City in Germany</span>
+                <input name="city" type="text" placeholder="Berlin" />
+              </label>
+              <label class="field">
+                <span>Marital status</span>
+                <select name="maritalStatus">
+                  <option value="single">Single</option>
+                  <option value="married">Married / civil partnership</option>
+                  <option value="separated">Separated</option>
+                </select>
+              </label>
+              <label class="checkbox">
+                <input name="jointFiling" type="checkbox" />
+                <span>We plan to file jointly as a family</span>
+              </label>
+              <label class="field">
+                <span>Number of children in the family</span>
+                <input name="childrenCount" type="number" min="0" step="1" placeholder="0" />
+              </label>
+              <label class="checkbox">
+                <input name="hasChildren" type="checkbox" />
+                <span>I need to declare children</span>
+              </label>
+              <label class="checkbox">
+                <input name="foreignConnection" type="checkbox" />
+                <span>I have foreign income, a second residence abroad, or another international tax angle</span>
+              </label>
+            </section>
+
+            <section class="question-group">
+              <h3>Spouse or partner</h3>
+              <label class="checkbox">
+                <input name="hasSpouse" type="checkbox" />
+                <span>Include a spouse or civil partner in this family return</span>
+              </label>
+              <label class="field">
+                <span>Spouse first name</span>
+                <input name="spouseFirstName" type="text" placeholder="Jamie" />
+              </label>
+              <label class="field">
+                <span>Spouse last name</span>
+                <input name="spouseLastName" type="text" placeholder="Muster" />
+              </label>
+              <label class="checkbox">
+                <input name="spouseEmploymentIncome" type="checkbox" />
+                <span>Spouse had salary from employment</span>
+              </label>
+              <label class="checkbox">
+                <input name="spouseCapitalIncome" type="checkbox" />
+                <span>Spouse had capital income</span>
+              </label>
+              <label class="checkbox">
+                <input name="spouseSelfEmployment" type="checkbox" />
+                <span>Spouse had freelance or self-employment income</span>
+              </label>
+              <label class="checkbox">
+                <input name="spousePensionIncome" type="checkbox" />
+                <span>Spouse had pension income</span>
+              </label>
+            </section>
+
+            <section class="question-group">
+              <h3>Income</h3>
+              <label class="checkbox">
+                <input name="employmentIncome" type="checkbox" checked />
+                <span>I had salary from employment in Germany</span>
+              </label>
+              <label class="checkbox">
+                <input name="multipleEmployers" type="checkbox" />
+                <span>I had more than one employer</span>
+              </label>
+              <label class="checkbox">
+                <input name="capitalIncome" type="checkbox" />
+                <span>I had investment or capital income to declare</span>
+              </label>
+              <label class="checkbox">
+                <input name="rentalIncome" type="checkbox" />
+                <span>I earned rental income</span>
+              </label>
+              <label class="checkbox">
+                <input name="selfEmployment" type="checkbox" />
+                <span>I had freelance or self-employment income</span>
+              </label>
+              <label class="checkbox">
+                <input name="pensionIncome" type="checkbox" />
+                <span>I had pension or retirement income</span>
+              </label>
+              <label class="checkbox">
+                <input name="replacementBenefits" type="checkbox" />
+                <span>I received benefits like Krankengeld, Elterngeld, or Arbeitslosengeld</span>
+              </label>
+            </section>
+
+            <section class="question-group">
+              <h3>Deductions and claims</h3>
+              <label class="checkbox">
+                <input name="commutingCosts" type="checkbox" />
+                <span>I want to claim commuting or travel expenses</span>
+              </label>
+              <label class="checkbox">
+                <input name="homeOffice" type="checkbox" />
+                <span>I worked from home or had a home office</span>
+              </label>
+              <label class="checkbox">
+                <input name="educationCosts" type="checkbox" />
+                <span>I had training, study, or professional education costs</span>
+              </label>
+              <label class="checkbox">
+                <input name="insuranceExtra" type="checkbox" />
+                <span>I want to claim insurance or pension items not already pre-filled</span>
+              </label>
+              <label class="checkbox">
+                <input name="donations" type="checkbox" />
+                <span>I made donations or paid church tax</span>
+              </label>
+              <label class="checkbox">
+                <input name="householdServices" type="checkbox" />
+                <span>I paid for household help, repairs, or craftsman services</span>
+              </label>
+              <label class="checkbox">
+                <input name="extraordinaryBurden" type="checkbox" />
+                <span>I had unusual medical, disability, or care costs</span>
+              </label>
+              <label class="checkbox">
+                <input name="childcareCosts" type="checkbox" />
+                <span>I paid childcare or school-related costs</span>
+              </label>
+            </section>
+          </form>
+        </section>
+
+        <section class="panel summary-panel" data-wizard-step="2">
+          <div class="panel-header">
+            <div>
+              <p class="section-kicker">Step 2</p>
+              <h2>Your return map</h2>
+            </div>
+            <div class="button-row">
+              <div class="subdued-copy">This is your bridge from this helper into Mein ELSTER.</div>
+              <button id="export-btn" class="solid-button" type="button">
+                Export summary
+              </button>
+            </div>
+          </div>
+
+          <div class="overview-grid">
+            <article class="overview-card accent">
+              <span class="overview-label">Likely forms</span>
+              <div id="forms-count" class="overview-number">0</div>
+              <p id="forms-caption">Start with your profile on the left.</p>
+            </article>
+            <article class="overview-card">
+              <span class="overview-label">Requested documents</span>
+              <div id="docs-count" class="overview-number">0</div>
+              <p id="docs-caption">The checklist updates live.</p>
+            </article>
+            <article class="overview-card">
+              <span class="overview-label">Upload progress</span>
+              <div id="progress-number" class="overview-number">0%</div>
+              <p id="progress-caption">No files uploaded yet.</p>
+            </article>
+          </div>
+
+          <div class="results-grid">
+            <section class="result-block">
+              <div class="result-head">
+                <h3>Likely ELSTER forms</h3>
+                <span class="pill">Guide only</span>
+              </div>
+              <div id="forms-list" class="card-list"></div>
+            </section>
+
+            <section class="result-block">
+              <div class="result-head">
+                <h3>ELSTER pre-fill candidates</h3>
+                <span class="pill muted">Useful shortcut</span>
+              </div>
+              <div id="prefill-list" class="card-list"></div>
+            </section>
+
+            <section class="result-block">
+              <div class="result-head">
+                <h3>Next actions</h3>
+                <span class="pill muted">Do this next</span>
+              </div>
+              <div id="action-plan-list" class="action-list"></div>
+            </section>
+
+            <section class="result-block">
+              <div class="result-head">
+                <h3>Personal tax profile</h3>
+                <span class="pill muted">Live summary</span>
+              </div>
+              <div id="profile-summary" class="profile-summary"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="panel uploads-panel" data-wizard-step="3">
+          <div class="panel-header">
+            <div>
+              <p class="section-kicker">Step 3</p>
+              <h2>Upload and track your documents</h2>
+            </div>
+            <div class="subdued-copy">
+              Open one document at a time, add the exact file or direct entry, then move on. Everything stays local in this browser.
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <label class="field toolbar-field">
+              <span>Filter</span>
+              <select id="document-filter">
+                <option value="all">All documents</option>
+                <option value="missing">Missing only</option>
+                <option value="ready">Ready only</option>
+                <option value="high">High priority only</option>
+              </select>
+            </label>
+            <label class="field toolbar-field">
+              <span>Search</span>
+              <input
+                id="document-search"
+                type="search"
+                placeholder="Search by document, category, or form"
+              />
+            </label>
+          </div>
+
+          <div class="uploads-layout">
+            <section>
+              <div id="document-list" class="document-list"></div>
+            </section>
+            <aside class="research-note">
+              <h3>Simple rhythm</h3>
+              <p>1. Open one card.</p>
+              <p>2. Add that exact file or type the amount directly.</p>
+              <p>3. Mark it ready and continue.</p>
+              <p>This helper prepares your return, but it does not submit it to the Finanzamt.</p>
+              <p>Keep originals after upload. The Finanzamt often asks for evidence only later.</p>
+            </aside>
+          </div>
+        </section>
+
+        <section class="panel explain-panel" data-wizard-step="4">
+          <div class="panel-header">
+            <div>
+              <p class="section-kicker">Self filing</p>
+              <h2>How to use this with Mein ELSTER</h2>
+            </div>
+          </div>
+          <div class="results-grid">
+            <section class="result-block">
+              <h3>Your ELSTER walk-through</h3>
+              <div id="elster-self-guide" class="profile-summary"></div>
+            </section>
+            <section class="result-block">
+              <h3>Official quick links</h3>
+              <ul class="guide-links">
+                <li>
+                  <a
+                    href="https://www.elster.de/eportal/helpGlobal?themaGlobal=help_registrierung"
+                    target="_blank"
+                    rel="noreferrer"
+                    >Registration and certificate login help</a
+                  >
+                </li>
+                <li>
+                  <a
+                    href="https://www.elster.de/eportal/infoseite/belegabruf_%28privatpersonen%29"
+                    target="_blank"
+                    rel="noreferrer"
+                    >Pre-filled tax return data retrieval</a
+                  >
+                </li>
+                <li>
+                  <a
+                    href="https://www.elster.de/eportal/helpGlobal?themaGlobal=help_meine_belege"
+                    target="_blank"
+                    rel="noreferrer"
+                    >Receipt handling and "Meine Belege"</a
+                  >
+                </li>
+                <li>
+                  <a
+                    href="https://www.elster.de/eportal/helpGlobal?locale=en_US&themaGlobal=help_bescheiddaten"
+                    target="_blank"
+                    rel="noreferrer"
+                    >Electronic assessment data and notice comparison</a
+                  >
+                </li>
+                <li>
+                  <a
+                    href="https://www.elster.de/eportal/helpGlobal?themaGlobal=help_est_ufa_10_2025"
+                    target="_blank"
+                    rel="noreferrer"
+                    >Official 2025 income-tax form help</a
+                  >
+                </li>
+              </ul>
+            </section>
+          </div>
+        </section>
+
+        <details class="drawer-panel panel top-gap" data-wizard-step="4">
+          <summary>PDF parser diagnostics</summary>
+          <div class="drawer-content">
+          <div class="panel-header">
+            <div>
+              <p class="section-kicker">Diagnostics</p>
+              <h2>PDF parser test bench</h2>
+            </div>
+          </div>
+          <div class="results-grid">
+            <section class="result-block">
+              <h3>Test a real PDF</h3>
+              <label class="field">
+                <span>Choose a PDF file</span>
+                <input id="pdf-diagnostics-input" type="file" accept="application/pdf,.pdf" />
+              </label>
+              <div class="button-row top-gap">
+                <button id="pdf-diagnostics-clear" class="ghost-button" type="button">
+                  Clear PDF test
+                </button>
+              </div>
+            </section>
+            <section class="result-block">
+              <h3>Parse result</h3>
+              <div id="pdf-diagnostics-summary" class="profile-summary"></div>
+            </section>
+          </div>
+          <div class="result-block top-gap">
+            <h3>Extracted text preview</h3>
+            <pre id="pdf-diagnostics-text" class="diagnostics-output"></pre>
+          </div>
+          </div>
+        </details>
+
+        <details class="drawer-panel panel top-gap" data-wizard-step="4">
+          <summary>Research notes and legal basis</summary>
+          <div class="drawer-content">
+          <div class="panel-header">
+            <div>
+              <p class="section-kicker">Research notes</p>
+              <h2>What the app is based on</h2>
+            </div>
+          </div>
+          <ul class="sources-list">
+            <li>
+              ELSTER help for the 2025 Einkommensteuererklärung form families
+              and what each Anlage is used for.
+            </li>
+            <li>
+              ELSTER's Vorausgefüllte Steuererklärung page for data that may be
+              available via pre-filled certificates.
+            </li>
+            <li>
+              ELSTER's current Bereitstellungstermine page, which shows 2025
+              income-tax forms were available in Mein ELSTER from 25 March 2026.
+            </li>
+            <li>
+              Germany's Abgabenordnung §149 for the general seven-month filing
+              rule, which implies a standard self-filing deadline of 31 July
+              2026 for the 2025 return.
+            </li>
+          </ul>
+          </div>
+        </details>
+
+        <details class="drawer-panel panel top-gap" data-wizard-step="4">
+          <summary>Step-by-step explanation of the helper</summary>
+          <div class="drawer-content">
+          <div class="panel-header">
+            <div>
+              <p class="section-kicker">How it works</p>
+              <h2>Explanation for each step</h2>
+            </div>
+          </div>
+          <div class="results-grid">
+            <section class="result-block">
+              <h3>Step 1: Describe your situation</h3>
+              <p class="source-note">
+                The app asks about income, spouse, children, deductions, and
+                foreign facts first because those answers determine which ELSTER
+                annexes and family documents are usually relevant.
+              </p>
+            </section>
+            <section class="result-block">
+              <h3>Step 2: Review your return map</h3>
+              <p class="source-note">
+                The form list and pre-fill section help you see which parts of
+                the return are likely in scope and which data ELSTER may already
+                know from transmitted certificates.
+              </p>
+            </section>
+            <section class="result-block">
+              <h3>Step 3: Upload and organize documents</h3>
+              <p class="source-note">
+                Each document card explains what to upload, which annex it
+                supports, and whether ELSTER may already have part of the data.
+              </p>
+            </section>
+            <section class="result-block">
+              <h3>Step 4: Export and file</h3>
+              <p class="source-note">
+                The JSON export is your working summary. Use it when filing in
+                Mein ELSTER or when handing family material to a tax adviser.
+              </p>
+            </section>
+          </div>
+          </div>
+        </details>
+      </main>
+    </div>
+
+    <template id="document-card-template">
+      <article class="document-card">
+        <div class="document-top">
+          <div>
+            <div class="document-title-row">
+              <h3 class="document-title"></h3>
+              <span class="document-badge"></span>
+              <span class="document-priority"></span>
+            </div>
+            <p class="document-description"></p>
+          </div>
+          <label class="checkbox compact">
+            <input class="document-done" type="checkbox" />
+            <span>Ready</span>
+          </label>
+        </div>
+
+        <div class="document-meta"></div>
+        <p class="document-ask"></p>
+        <div class="document-snapshot"></div>
+
+        <details class="document-details">
+          <summary class="document-toggle">Open document details</summary>
+          <div class="document-detail-body">
+            <div class="document-manual"></div>
+            <div class="document-upload-slots"></div>
+
+            <div class="document-inputs">
+              <label class="field notes-field">
+                <span>Notes</span>
+                <textarea
+                  class="document-notes"
+                  rows="3"
+                  placeholder="Example: waiting for insurer certificate or need spouse signature"
+                ></textarea>
+              </label>
+            </div>
+
+            <div class="document-files"></div>
+            <div class="document-actions">
+              <button class="ghost-button document-clear" type="button">
+                Clear files
+              </button>
+            </div>
+          </div>
+        </details>
+      </article>
+    </template>
+
+    <script async defer src="https://apis.google.com/js/api.js"></script>
+    <script async defer src="https://accounts.google.com/gsi/client"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
